@@ -13,7 +13,7 @@ const Item = ({ prod }) => {
   return (
     <article className="card">
       <div className="card-img">
-        <ProductImage src={img} alt="" loading="lazy" />
+        <ProductImage src={img} alt="" sizes="(max-width: 600px) 46vw, 300px" loading="lazy" />
       </div>
       <h3 className="card-title">
         <Link to={`/item/${id}`}>{title}</Link>

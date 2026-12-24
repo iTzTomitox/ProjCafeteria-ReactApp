@@ -31,7 +31,7 @@ const CartView = () => {
               const { title, detail } = splitName(item.name);
               return (
                 <li key={item.id} className="cart-item">
-                  <ProductImage src={item.img} alt="" />
+                  <ProductImage src={item.img} alt="" sizes="104px" />
                   <div className="cart-item-name">
                     <h2><Link to={`/item/${item.id}`}>{title}</Link></h2>
                     <p>{detail}</p>

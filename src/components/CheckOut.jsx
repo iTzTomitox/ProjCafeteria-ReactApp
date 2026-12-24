@@ -107,7 +107,7 @@ const CheckOut = () => {
           <ul className="summary-items">
             {cart.map((item) => (
               <li key={item.id}>
-                <ProductImage src={item.img} alt="" />
+                <ProductImage src={item.img} alt="" sizes="104px" />
                 <span>{item.quantity} × {splitName(item.name).title}</span>
                 <span>{formatPrice(item.price * item.quantity)}</span>
               </li>

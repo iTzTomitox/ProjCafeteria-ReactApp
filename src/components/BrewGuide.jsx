@@ -33,7 +33,7 @@ const BrewGuide = () => {
                 <h3>{icon}{method}</h3>
                 <p>{why}</p>
                 <div className="guide-pick">
-                  <ProductImage src={item.img} alt="" loading="lazy" />
+                  <ProductImage src={item.img} alt="" sizes="104px" loading="lazy" />
                   <span><strong>{splitName(item.name).title}</strong>{formatPrice(item.price)}</span>
                 </div>
               </Link>
