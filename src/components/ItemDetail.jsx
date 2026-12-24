@@ -1,122 +1,69 @@
-import React from "react";
+import { useState } from 'react';
+import { Link } from 'react-router-dom';
+import { useAddToCart } from '../hooks/useAddToCart';
+import { useTitle } from '../hooks/useTitle';
+import { useCart } from '../context/cart';
+import { getCategory } from '../utils/categories';
+import { formatPrice, splitName } from '../utils/format';
+import ItemCount from './ItemCount';
+import ProductImage from './ProductImage';
 import '../assets/css/ItemDetail.css';
-import { useContext, useState } from "react";
-import { CartContext } from "../context/CartContext";
-import { Link } from "react-router-dom";
-import toast from 'react-hot-toast';
+
+const getStockStatus = (stock) => {
+  if (stock === 0) return { label: 'Agotado', className: 'out' };
+  if (stock < 10) return { label: `Quedan ${stock}`, className: 'low' };
+  return { label: 'En stock', className: 'ok' };
+};
 
 const ItemDetail = ({ product }) => {
+  const { name, descripcion, price, stock, img, category } = product;
   const [qty, setQty] = useState(1);
-  const [purchaseQty, setPurchaseQty] = useState(false);
-  const { addToCart } = useContext(CartContext);
-  const { id, name, descripcion, price, stock, img, category } = product;
+  const add = useAddToCart();
+  const { getItemQuantity } = useCart();
+  const inCart = getItemQuantity(product.id);
+  const { title, detail } = splitName(name);
+  const stockStatus = getStockStatus(stock);
+  const categoryInfo = getCategory(category);
 
-  const handleAddToCart = () => {
-    if (qty > 0 && qty <= stock) {
-      addToCart(product, qty);
-      toast.success(`${qty} ${name} agregado al carrito`);
-      setPurchaseQty(true);
-    }
+  useTitle(title);
+
+  const handleAdd = () => {
+    if (add(product, qty)) setQty(1);
   };
-
-  const handleIncrement = () => {
-    if (qty < stock) {
-      setQty(qty + 1);
-    }
-  };
-
-  const handleDecrement = () => {
-    if (qty > 1) {
-      setQty(qty - 1);
-    }
-  };
-
-  const getStockStatus = () => {
-    if (stock === 0) return { label: 'Agotado', class: 'stock-out' };
-    if (stock < 10) return { label: `Solo ${stock} disponibles`, class: 'stock-low' };
-    return { label: 'En stock', class: 'stock-available' };
-  };
-
-  const stockStatus = getStockStatus();
 
   return (
-    <div className="item-detail-container">
-      <div className="item-detail">
-        {/* Imagen del Producto */}
-        <div className="item-image-section">
-          <div className="item-image-wrapper">
-            {img ? (
-              <img src={img} alt={name} />
-            ) : (
-              <div className="item-placeholder">Sin imagen disponible</div>
-            )}
-          </div>
-        </div>
-
-        {/* Detalles del Producto */}
-        <div className="item-details-section">
-          <div className="item-category">{category}</div>
-          
-          <h1 className="item-title-card">{name}</h1>
-          
-          <p className="item-description">{descripcion}</p>
-
-          <div className="item-info-group">
-            <div className="info-row price-section">
-              <span className="info-label">Precio</span>
-              <span className="info-value">${price}</span>
-            </div>
-
-            <div className="info-row">
-              <span className="info-label">Disponibilidad</span>
-              <div className="stock-status">
-                <div className={`stock-indicator ${stock === 0 ? 'out' : stock < 10 ? 'low' : 'in-stock'}`}></div>
-                <span className={stockStatus.class}>{stockStatus.label}</span>
-              </div>
-            </div>
-          </div>
-
-          {!purchaseQty ? (
-            <>
-              <div className="quantity-section">
-                <h3>Cantidad</h3>
-                <div className="quantity-selector">
-                  <button 
-                    className="qty-button" 
-                    onClick={handleDecrement}
-                    disabled={qty <= 1}
-                  >
-                    −
-                  </button>
-                  <div className="qty-display">{qty}</div>
-                  <button 
-                    className="qty-button" 
-                    onClick={handleIncrement}
-                    disabled={qty >= stock}
-                  >
-                    +
-                  </button>
-                </div>
-              </div>
-
-              <div className="item-actions">
-                <button 
-                  className="btn-add-to-cart"
-                  onClick={handleAddToCart}
-                  disabled={stock === 0}
-                >
-                  {stock === 0 ? 'Agotado' : 'Agregar al Carrito'}
-                </button>
-              </div>
-            </>
-          ) : (
-            <div className="item-actions">
-              <Link to="/cart" className="btn-view-cart">Ver Carrito</Link>
-            </div>
-          )}
-        </div>
+    <section className="detail">
+      <div className="detail-img">
+        <ProductImage src={img} alt={name} />
       </div>
-    </div>
+
+      <div className="detail-info">
+        {categoryInfo && (
+          <Link to={`/category/${category}`} className="detail-category">{categoryInfo.title}</Link>
+        )}
+        <h1>{title}</h1>
+        {detail && <p className="detail-alias">{detail}</p>}
+        <p className="detail-description">{descripcion}</p>
+
+        <div className="detail-price">
+          <strong>{formatPrice(price)}</strong>
+          <span className={`detail-stock ${stockStatus.className}`}>{stockStatus.label}</span>
+        </div>
+
+        <div className="detail-actions">
+          {stock > 0 && <ItemCount value={qty} max={stock} onChange={setQty} name={title} />}
+          <button type="button" className="btn btn-dark" onClick={handleAdd} disabled={stock === 0}>
+            {stock === 0 ? 'Agotado' : 'Agregar al carrito'}
+          </button>
+        </div>
+
+        {inCart > 0 && (
+          <p className="detail-in-cart">
+            Tenés {inCart} en el carrito. <Link to="/cart">Ver carrito</Link>
+          </p>
+        )}
+      </div>
+    </section>
   );
 };
 

@@ -1,36 +1,38 @@
-import React from 'react';
-import './App.css';
-import NavBar from './components/NavBar.jsx';
-import ItemListContainer from './components/ItemListContainer.jsx';
-import Footer from './components/Footer.jsx';
-import ItemDetailContainer from './components/ItemDetailContainer.jsx';
-import NotFound from './components/NotFound.jsx';
 import { Routes, Route } from 'react-router-dom';
-import HeroSectionHomePage from './components/HeroSectionHomePage.jsx';
+import { Toaster } from 'react-hot-toast';
 import { CartProvider } from './context/CartContext.jsx';
+import ScrollToTop from './components/ScrollToTop.jsx';
+import NavBar from './components/NavBar.jsx';
+import HeroSectionHomePage from './components/HeroSectionHomePage.jsx';
+import ItemListContainer from './components/ItemListContainer.jsx';
+import BrewGuide from './components/BrewGuide.jsx';
+import ItemDetailContainer from './components/ItemDetailContainer.jsx';
 import CartContainer from './components/CartContainer.jsx';
 import CheckOut from './components/CheckOut.jsx';
-import { Toaster } from 'react-hot-toast';
+import NotFound from './components/NotFound.jsx';
+import Footer from './components/Footer.jsx';
 
 function App() {
-  return ( 
-    <>
+  return (
     <CartProvider>
-      <Toaster position="top-right" />
+      <Toaster
+        position="bottom-center"
+        toastOptions={{ className: 'toast', duration: 3000 }}
+      />
+      <ScrollToTop />
       <NavBar />
-      <div className="app-container">
+      <main>
         <Routes>
-          <Route path="/" element={<><HeroSectionHomePage /><ItemListContainer /></>} />
+          <Route path="/" element={<><HeroSectionHomePage /><ItemListContainer /><BrewGuide /></>} />
           <Route path="/category/:categoryId" element={<ItemListContainer />} />
           <Route path="/item/:id" element={<ItemDetailContainer />} />
           <Route path="/cart" element={<CartContainer />} />
           <Route path="/checkout" element={<CheckOut />} />
           <Route path="*" element={<NotFound />} />
         </Routes>
-      </div>
-    </CartProvider>
+      </main>
       <Footer />
-    </>
+    </CartProvider>
   );
 }
 

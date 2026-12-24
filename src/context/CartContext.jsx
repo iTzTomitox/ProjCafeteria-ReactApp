@@ -1,68 +1,65 @@
-import { createContext, useEffect } from 'react';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { CartContext } from './cart';
 
-export const CartContext = createContext()
-export const CartProvider = ({children}) => {
+const readStoredCart = () => {
+  try {
+    return JSON.parse(localStorage.getItem('cart')) || [];
+  } catch {
+    return [];
+  }
+};
 
-const [cart, setCart] = useState(() => {
-  return JSON.parse(localStorage.getItem('cart')) || [];
-})
+const limitToStock = (product, quantity) => Math.min(quantity, product.stock ?? quantity);
 
-    useEffect(() => {
-        localStorage.setItem('cart', JSON.stringify(cart));
-    }, [cart]);
+export const CartProvider = ({ children }) => {
+  const [cart, setCart] = useState(readStoredCart);
 
-    const addToCart = (product, qty) => {
-        if(IsInCart(product.id)){
-            const updatedCart = cart.map(item => {
-                if(item.id === product.id){
-                    return {...item, quantity: item.quantity + qty}
-                }
-                return item
-            })
-            setCart(updatedCart)
-            return
-        }
-        setCart([...cart, {...product, quantity:qty}])
-    }   
+  useEffect(() => {
+    localStorage.setItem('cart', JSON.stringify(cart));
+  }, [cart]);
 
-    const removeFromCart = (productId) => {
-        setCart(cart.filter(item => item.id !== productId))
+  const getItemQuantity = (productId) =>
+    cart.find((item) => item.id === productId)?.quantity ?? 0;
+
+  const isInCart = (productId) => cart.some((item) => item.id === productId);
+
+  const addToCart = (product, qty) => {
+    if (isInCart(product.id)) {
+      setCart(cart.map((item) =>
+        item.id === product.id
+          ? { ...item, quantity: limitToStock(product, item.quantity + qty) }
+          : item
+      ));
+      return;
     }
+    setCart([...cart, { ...product, quantity: limitToStock(product, qty) }]);
+  };
 
-    const updateQuantity = (productId, newQuantity) => {
-        if (newQuantity <= 0) {
-            removeFromCart(productId);
-            return;
-        }
-        const updatedCart = cart.map(item => {
-            if (item.id === productId) {
-                return {...item, quantity: newQuantity}
-            }
-            return item
-        });
-        setCart(updatedCart);
+  const removeFromCart = (productId) => {
+    setCart(cart.filter((item) => item.id !== productId));
+  };
+
+  const updateQuantity = (productId, newQuantity) => {
+    if (newQuantity <= 0) {
+      removeFromCart(productId);
+      return;
     }
+    setCart(cart.map((item) =>
+      item.id === productId ? { ...item, quantity: limitToStock(item, newQuantity) } : item
+    ));
+  };
 
-    const clearCart = () => {
-        setCart([])
-    }
+  const clearCart = () => setCart([]);
 
-    const IsInCart = (productId) => {
-        return cart.some(item => item.id === productId)
-    }
+  const getCartQuantity = () => cart.reduce((total, item) => total + item.quantity, 0);
 
-    const getCartQuantity = () => {
-        return cart.reduce((total, item) => total + item.quantity, 0)
-    }
+  const getCartTotal = () => cart.reduce((total, item) => total + item.price * item.quantity, 0);
 
-    const getCartTotal = () => {
-        return cart.reduce((total, item) => total + item.price * item.quantity, 0)
-    }
-
-    return (
-        <CartContext.Provider value={{cart, addToCart, removeFromCart, clearCart, getCartQuantity, getCartTotal, updateQuantity}}>
-            {children}
-        </CartContext.Provider>
-    )
-}
+  return (
+    <CartContext.Provider
+      value={{ cart, addToCart, removeFromCart, clearCart, getItemQuantity, getCartQuantity, getCartTotal, updateQuantity }}
+    >
+      {children}
+    </CartContext.Provider>
+  );
+};

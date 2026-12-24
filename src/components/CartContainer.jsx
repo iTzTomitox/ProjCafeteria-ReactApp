@@ -1,19 +1,13 @@
-import React from "react";
-import CartView from "./CartView";
-import {CartContext} from "../context/CartContext";
-import { useContext } from "react";
-import EmptyCart from "./EmptyCart";
+import { useCart } from '../context/cart';
+import { useTitle } from '../hooks/useTitle';
+import CartView from './CartView';
+import EmptyCart from './EmptyCart';
 
 const CartContainer = () => {
-    const {cart} = useContext(CartContext);
-    return ( 
-    <>
-        {
-          !cart.length ? <EmptyCart/> :  
-            <CartView/>
-        }
-    </>
-    )
-}
+  const { cart } = useCart();
+  useTitle('Carrito');
+
+  return cart.length ? <CartView /> : <EmptyCart />;
+};
 
 export default CartContainer;

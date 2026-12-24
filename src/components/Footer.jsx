@@ -1,28 +1,19 @@
-import React from 'react'
-import '../assets/css/Footer.css'
+import { Link } from 'react-router-dom';
+import { CATEGORIES } from '../utils/categories';
+import '../assets/css/Footer.css';
 
-const Footer = () => {
-    return (
-<footer>
-    <div>
-    <p>Prensa Francesa</p>
-    <p>V60</p>
-    <p>Aeropress</p>
-    <p>Chemex</p>
+const Footer = () => (
+  <footer className="footer">
+    <div className="footer-inner">
+      <p className="footer-brand">Café Don Ramón</p>
+      <nav aria-label="Pie de página">
+        {CATEGORIES.map(({ id, title }) => (
+          <Link key={id} to={`/category/${id}`}>{title}</Link>
+        ))}
+        <Link to="/cart">Carrito</Link>
+      </nav>
     </div>
-    <div>
-    <p>Molinillos</p>
-    <p>Tazas</p>
-    <p>Jarras</p>
-    <p>Balanzas</p>
-    </div>
-    <div>
-    <p>Kit Principal</p>
-    <p>Kit Barista</p>
-    <p>Kit Regalo</p>
-    </div>
-</footer>
-    )
-}
+  </footer>
+);
 
-        export default Footer
+export default Footer;

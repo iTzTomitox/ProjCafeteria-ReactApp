@@ -1,13 +1,14 @@
-import React from "react";
-import { Link } from "react-router-dom";
+import { Link } from 'react-router-dom';
+import { useTitle } from '../hooks/useTitle';
+import Message from './Message';
 
 const NotFound = () => {
+  useTitle('Página no encontrada');
+
   return (
-    <div style={{padding:24}}>
-      <h2>404 - Página no encontrada</h2>
-      <p>La ruta solicitada no existe.</p>
-      <Link to='/'>Volver a Home</Link>
-    </div>
+    <Message title="No encontramos esta página" action={<Link to="/" className="btn btn-dark">Volver al inicio</Link>}>
+      La dirección no existe o cambió de lugar.
+    </Message>
   );
 };
 

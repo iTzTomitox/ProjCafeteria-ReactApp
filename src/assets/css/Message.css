@@ -1,0 +1,25 @@
+.message {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 48px 20px 96px;
+  text-align: center;
+}
+
+.message img {
+  margin-bottom: 20px;
+  border-radius: 50%;
+  background: var(--yolk);
+}
+
+.message p {
+  max-width: 46ch;
+  margin: 14px 0 28px;
+  font-size: 1.0625rem;
+  color: var(--espresso-soft);
+}
+
+.order-id {
+  color: var(--espresso);
+  overflow-wrap: anywhere;
+}

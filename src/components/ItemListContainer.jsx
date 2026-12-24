@@ -1,42 +1,56 @@
-import { useState, useEffect } from "react";
-import { useParams } from "react-router-dom";
-import { getProducts } from "../mock/asyncMock";
-import ItemList from "./ItemList";
-import Loader from "./Loader";
-import CategoryHeroSection from "./CategoryHeroSection";
-import { addDoc, collection, getDocs, query, where } from "firebase/firestore";
-import { db } from "../service/firebase";
+import { useState } from 'react';
+import { useParams } from 'react-router-dom';
+import { useProducts } from '../hooks/useProducts';
+import { useTitle } from '../hooks/useTitle';
+import { getCategory } from '../utils/categories';
+import { splitName } from '../utils/format';
+import ItemList from './ItemList';
+import Loader from './Loader';
+import CatalogError from './CatalogError';
+import NotFound from './NotFound';
 
-const ItemListContainer = (props) => {
-    const { mensaje } = props;
-    const { categoryId } = useParams();
-    const [data, setData] = useState([]);
-    const [loading, setLoading] = useState(false);
-    useEffect(() => {
-        setLoading(true)
-        const prodColl = categoryId ? query(collection(db, 'productos'), where('category', '==', categoryId)) : collection(db, 'productos');
-        getDocs(prodColl)
-            .then((res) => {
-                const list = res.docs.map((doc) => {
-                    return { id: doc.id, ...doc.data() };
-                });
-                setData(list);
-            })
-            .catch ((error) => console.log(error, "error"))
-            .finally(() => setLoading(false));
-    }, [categoryId]);
+const SORTS = {
+  nombre: { label: 'Nombre', compare: (a, b) => splitName(a.name).title.localeCompare(splitName(b.name).title, 'es') },
+  menor: { label: 'Menor precio', compare: (a, b) => a.price - b.price },
+  mayor: { label: 'Mayor precio', compare: (a, b) => b.price - a.price },
+};
 
-return (
-    <>
-        {categoryId && <CategoryHeroSection categoryId={categoryId} />}
-        {
-            loading ? <Loader text={categoryId ? 'Cargando Categoria' : 'Cargando Productos'} /> : <div>
-                {mensaje && <h1>{mensaje}</h1>}
-                <ItemList data={data} />
-            </div>
-        }
-    </>
-);
+const ItemListContainer = () => {
+  const { categoryId } = useParams();
+  const { products, status, retry } = useProducts();
+  const [sort, setSort] = useState('nombre');
+  const category = getCategory(categoryId);
+
+  useTitle(category?.title);
+
+  if (categoryId && !category) return <NotFound />;
+  if (status === 'error') return <CatalogError onRetry={retry} />;
+
+  const data = products
+    .filter((p) => !category || p.category === category.id)
+    .sort(SORTS[sort].compare);
+
+  const Heading = category ? 'h1' : 'h2';
+
+  return (
+    <section className="catalog" id="catalogo">
+      <div className="catalog-head">
+        <div>
+          <Heading>{category ? category.title : 'Nuestros cafés'}</Heading>
+          {category && <p>{category.description}</p>}
+        </div>
+        <label className="catalog-sort">
+          Ordenar por
+          <select value={sort} onChange={(e) => setSort(e.target.value)}>
+            {Object.entries(SORTS).map(([key, { label }]) => (
+              <option key={key} value={key}>{label}</option>
+            ))}
+          </select>
+        </label>
+      </div>
+      {status === 'loading' ? <Loader text="Cargando cafés" /> : <ItemList data={data} />}
+    </section>
+  );
 };
 
 export default ItemListContainer;
