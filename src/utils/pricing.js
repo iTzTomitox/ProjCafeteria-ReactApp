@@ -1,5 +1,5 @@
 // Única fuente de los costos: el carrito, el checkout y la orden muestran el mismo total.
-export const SHIPPING_COST = 5;
+export const SHIPPING_COST = 2500; // pesos argentinos
 export const TAX_RATE = 0.08;
 
 export const getOrderCosts = (subtotal) => {
