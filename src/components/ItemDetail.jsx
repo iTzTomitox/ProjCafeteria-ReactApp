@@ -34,7 +34,7 @@ const ItemDetail = ({ product }) => {
   return (
     <section className="detail">
       <div className="detail-img">
-        <ProductImage src={img} alt={name} />
+        <ProductImage src={img} alt={name} sizes="(max-width: 760px) 92vw, 620px" fetchPriority="high" />
       </div>
 
       <div className="detail-info">

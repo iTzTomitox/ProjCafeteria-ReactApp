@@ -50,7 +50,7 @@
   aspect-ratio: 1;
   margin-bottom: 14px;
   border-radius: var(--radius);
-  background: var(--yolk-light);
+  background: #f1ecea;
   overflow: hidden;
 }
 
