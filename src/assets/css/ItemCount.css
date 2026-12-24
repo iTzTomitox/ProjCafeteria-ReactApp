@@ -1,0 +1,33 @@
+.count {
+  display: inline-flex;
+  align-items: center;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: #fff;
+}
+
+.count button {
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  font-size: 1.375rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.count button:hover:not(:disabled) {
+  background: var(--yolk-light);
+}
+
+.count button:disabled {
+  color: #b5a8a3;
+  cursor: not-allowed;
+}
+
+.count output {
+  min-width: 28px;
+  font-weight: 650;
+  text-align: center;
+}

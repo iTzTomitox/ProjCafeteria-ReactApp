@@ -1,25 +1,38 @@
-import React from "react";
-import { Link } from "react-router-dom";
+import { Link } from 'react-router-dom';
+import { useAddToCart } from '../hooks/useAddToCart';
+import { formatPrice, splitName } from '../utils/format';
+import ProductImage from './ProductImage';
 import '../assets/css/Item.css';
 
-const Item = ({prod}) => {
-    const { name, price, img, id } = prod;
-    return(
-        <div className="item-card">
-            <Link to={`/item/${id}`}>
-                <div className="item-img">
-                    {img ? <img src={img} alt={name} /> : <div className="placeholder">Sin imagen</div>}
-                </div>
-                <div className="item-body">
-                    <h3 className="item-title">{name}</h3>
-                    <div className="item-meta">
-                        <span className="item-price">${price}</span>
-                        <button className="item-button">VER MÁS</button>
-                    </div>
-                </div>
-            </Link>
-        </div>
-    )
-}
+const Item = ({ prod }) => {
+  const add = useAddToCart();
+  const { id, name, price, img, stock } = prod;
+  const { title, detail } = splitName(name);
+  const soldOut = stock === 0;
 
-export default Item
+  return (
+    <article className="card">
+      <div className="card-img">
+        <ProductImage src={img} alt="" loading="lazy" />
+      </div>
+      <h3 className="card-title">
+        <Link to={`/item/${id}`}>{title}</Link>
+      </h3>
+      <p className="card-detail">{detail}</p>
+      <div className="card-buy">
+        <span className="card-price">{formatPrice(price)}</span>
+        <button
+          type="button"
+          className="btn btn-small"
+          onClick={() => add(prod, 1)}
+          disabled={soldOut}
+          aria-label={soldOut ? `${title}, agotado` : `Agregar ${title} al carrito`}
+        >
+          {soldOut ? 'Agotado' : 'Agregar'}
+        </button>
+      </div>
+    </article>
+  );
+};
+
+export default Item;
